@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from typing import Optional
 
 from transformers import TrainingArguments
 
@@ -21,7 +20,7 @@ class MyTrainArgs(TrainingArguments):
     train_data: str = "cocoqa"  # 训练数据集名称，默认使用cocoqa
     seed: int = 42  # 随机种子，确保实验可复现
     data_seed: int = 42  # 数据划分的随机种子
-    max_steps: Optional[int] = None  # 最大训练步数
+    max_steps: int = -1  # 最大训练步数，-1 表示按 num_train_epochs 训练
 
     # 批量大小设置
     per_device_train_batch_size: int = 1  # 每个设备的训练批量大小
@@ -31,7 +30,10 @@ class MyTrainArgs(TrainingArguments):
     )
 
     # 数据加载参数
-    dataloader_pin_memory: bool = False  # 是否将数据固定在内存中（可能导致显存不足）
+    dataloader_pin_memory: bool = True  # 是否将数据固定在内存中（可能导致显存不足）
+    dataloader_num_workers: int = 16  # 数据加载器的工作线程数，增加可以加速数据加载，但可能增加CPU负载
+    dataloader_persistent_workers: bool = True  # 是否使用持久化工作线程，减少每个epoch的启动时间
+    dataloader_prefetch_factor: int = 4  # 每个工作线程预取的批次数，增加可以减少数据加载等待时间，但可能增加内存使用
 
     # 学习率和优化器设置
     warmup_ratio: float = 0.1  # 热身阶段的比例（总训练步数的10%）

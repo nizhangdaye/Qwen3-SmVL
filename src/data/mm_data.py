@@ -58,7 +58,7 @@ def load_mm_data(select_data, data_seed):
         try:
             # 从Cauldron数据集集合中加载指定数据集的训练部分
             data_list.append(datasets.load_dataset("data/the_cauldron", data_name)["train"])
-        except:
+        except Exception:
             print(f"bad dataset:{data_name}")  # 打印加载失败的数据集
 
     # 将所有数据集合并为一个数据集
@@ -77,7 +77,7 @@ def load_mm_data(select_data, data_seed):
     return raw_data
 
 
-def data_collate_fix2k(examples, processor, device, max_length=2048):
+def data_collate_fix2k(examples, processor, max_length=2048):
     """
     数据整理函数：将原始数据转换为模型可以处理的格式
 
@@ -91,9 +91,7 @@ def data_collate_fix2k(examples, processor, device, max_length=2048):
     Args:
         examples: 批量的原始数据样本
         processor: 模型的处理器（包含分词器和图像处理器）
-        device: 运行设备
         max_length: 最大序列长度
-
     Returns:
         batch: 处理后的批量数据，包含input_ids、attention_mask、pixel_values、labels等
     """
@@ -151,5 +149,5 @@ def data_collate_fix2k(examples, processor, device, max_length=2048):
 
     batch["labels"] = labels
 
-    # 将数据移动到指定设备并转换为bfloat16精度以节省显存
-    return batch.to(device, dtype=torch.bfloat16)
+    # 保持在CPU，交由Trainer/Accelerate统一搬运到对应设备
+    return batch

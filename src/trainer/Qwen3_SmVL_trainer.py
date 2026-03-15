@@ -120,7 +120,9 @@ class Qwen3_SmVLTrainer:
         """
         # TODO: 为什么使用SmolVLM2的处理器？且为什么要加载Qwen3的分词器？这两者是如何结合的？需要在文档中详细说明。
         print("正在加载SmolVLM2处理器...")
-        smolvlm2_processor = SmolVLMProcessor.from_pretrained("/mnt/s1/zwh/model/SmolVLM2-256M-Video-Instruct")
+        smolvlm2_processor = SmolVLMProcessor.from_pretrained(
+            "/mnt/s1/zwh/model/SmolVLM2-256M-Video-Instruct"
+        )
 
         print("正在加载Qwen3分词器...")
         qwen3_tokenizer = Qwen2Tokenizer.from_pretrained("/mnt/s1/zwh/model/Qwen3-0.6B")
@@ -174,9 +176,7 @@ class Qwen3_SmVLTrainer:
         print(f"数据集加载完成，总数据条数：{raw_data}")
 
         # 创建数据整理函数（用于批量处理数据）
-        collate_fn = partial(
-            data_collate_fix2k, processor=self.qwen_smvl_processor, device=self.cfg.device
-        )
+        collate_fn = partial(data_collate_fix2k, processor=self.qwen_smvl_processor)
         return collate_fn, raw_data
 
     def check_and_load_checkpoint(self):
