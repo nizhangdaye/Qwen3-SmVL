@@ -1,6 +1,8 @@
 import datasets
 import torch
 
+from src.utils.utils import _print_once
+
 
 def load_mm_data(select_data, data_seed):
     """
@@ -59,7 +61,7 @@ def load_mm_data(select_data, data_seed):
             # 从Cauldron数据集集合中加载指定数据集的训练部分
             data_list.append(datasets.load_dataset("data/the_cauldron", data_name)["train"])
         except Exception:
-            print(f"bad dataset:{data_name}")  # 打印加载失败的数据集
+            _print_once(f"Failed to load dataset: {data_name}")  # 加载失败时打印错误信息
 
     # 将所有数据集合并为一个数据集
     raw_data = datasets.concatenate_datasets(data_list)

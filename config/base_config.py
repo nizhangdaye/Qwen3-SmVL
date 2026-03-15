@@ -32,7 +32,7 @@ class MyTrainArgs(TrainingArguments):
     # 数据加载参数
     dataloader_pin_memory: bool = True  # 是否将数据固定在内存中（可能导致显存不足）
     dataloader_num_workers: int = 16  # 数据加载器的工作线程数，增加可以加速数据加载，但可能增加CPU负载
-    dataloader_persistent_workers: bool = True  # 是否使用持久化工作线程，减少每个epoch的启动时间
+    dataloader_persistent_workers: bool = False  # 是否使用持久化工作线程，减少每个epoch的启动时间
     dataloader_prefetch_factor: int = 4  # 每个工作线程预取的批次数，增加可以减少数据加载等待时间，但可能增加内存使用
 
     # 学习率和优化器设置

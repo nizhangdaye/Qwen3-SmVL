@@ -16,6 +16,7 @@ from transformers.models.smolvlm.modeling_smolvlm import SmolVLMConnector
 from transformers.trainer_utils import get_last_checkpoint  # 获取最新检查点工具
 
 from src.data.mm_data import data_collate_fix2k, load_mm_data
+from src.utils.utils import _print_once
 
 # from src.trainer.base_trainer import Trainer
 
@@ -44,19 +45,19 @@ class Qwen3_SmVLTrainer:
             device: 运行设备，默认为"cuda:0"
             torch_dtype: PyTorch 数据类型，默认为 torch.bfloat16
         """
-        print("正在加载SmolVLM2视觉-语言模型...")
+        _print_once("正在加载SmolVLM2视觉-语言模型...")
         smolvlm2_02B_model = SmolVLMForConditionalGeneration.from_pretrained(
             "/mnt/s1/zwh/model/SmolVLM2-256M-Video-Instruct",
             torch_dtype=torch.bfloat16,
             _attn_implementation="eager",
         ).to(self.cfg.device)
 
-        print("正在加载Qwen3语言模型...")
+        _print_once("正在加载Qwen3语言模型...")
         qwen3_06b_model = Qwen3ForCausalLM.from_pretrained(
             "/mnt/s1/zwh/model/Qwen3-0.6B", torch_dtype=torch.bfloat16
         ).to(self.cfg.device)
 
-        print("正在构建连接器配置...")
+        _print_once("正在构建连接器配置...")
 
         @dataclass
         class VisionConfig:
@@ -74,15 +75,15 @@ class Qwen3_SmVLTrainer:
 
         new_connector_config = ConnectConfig()
 
-        print("正在创建新的连接器...")
+        _print_once("正在创建新的连接器...")
         new_connector = SmolVLMConnector(new_connector_config).to(self.cfg.device).to(torch_dtype)
         smolvlm2_02B_model.model.connector = new_connector
 
-        print("正在替换语言模型组件...")
+        _print_once("正在替换语言模型组件...")
         smolvlm2_02B_model.model.text_model = qwen3_06b_model.model
         smolvlm2_02B_model.lm_head = qwen3_06b_model.lm_head
 
-        print("正在更新模型配置...")
+        _print_once("正在更新模型配置...")
         # TODO: 需要在文档中详细说明为什么要手动设置这些配置项，以及它们的作用是什么。
         vocab_size = qwen3_06b_model.vocab_size
         smolvlm2_02B_model.vocab_size = vocab_size
@@ -102,7 +103,7 @@ class Qwen3_SmVLTrainer:
         smolvlm2_02B_model.generation_config.eos_token_id = 151645
 
         self.qwen_smvl = smolvlm2_02B_model
-        print("模型构建完成！")
+        _print_once("模型构建完成！")
 
     # region 数据处理器初始化
     def load_processor(self):
@@ -119,15 +120,15 @@ class Qwen3_SmVLTrainer:
         创建一个支持中文的多模态处理器。
         """
         # TODO: 为什么使用SmolVLM2的处理器？且为什么要加载Qwen3的分词器？这两者是如何结合的？需要在文档中详细说明。
-        print("正在加载SmolVLM2处理器...")
+        _print_once("正在加载SmolVLM2处理器...")
         smolvlm2_processor = SmolVLMProcessor.from_pretrained(
             "/mnt/s1/zwh/model/SmolVLM2-256M-Video-Instruct"
         )
 
-        print("正在加载Qwen3分词器...")
+        _print_once("正在加载Qwen3分词器...")
         qwen3_tokenizer = Qwen2Tokenizer.from_pretrained("/mnt/s1/zwh/model/Qwen3-0.6B")
 
-        print("正在配置处理器...")
+        _print_once("正在配置处理器...")
         smolvlm2_processor.tokenizer = qwen3_tokenizer
 
         # 加载聊天模板文件
@@ -171,9 +172,9 @@ class Qwen3_SmVLTrainer:
     # region 准备数据集
     def prepare_datasets(self):
         """ """
-        print(f"正在加载数据集: {self.cfg.train_data}")
+        _print_once(f"正在加载数据集: {self.cfg.train_data}")
         raw_data = load_mm_data(self.cfg.train_data, self.cfg.data_seed)
-        print(f"数据集加载完成，总数据条数：{raw_data}")
+        _print_once(f"数据集加载完成，总数据条数：{raw_data}")
 
         # 创建数据整理函数（用于批量处理数据）
         collate_fn = partial(data_collate_fix2k, processor=self.qwen_smvl_processor)
@@ -196,7 +197,7 @@ class Qwen3_SmVLTrainer:
 
             # 如果找到检查点，打印恢复训练的信息
             if self.last_checkpoint is not None:
-                print(
+                _print_once(
                     f"检测到检查点，将从 {self.last_checkpoint} 恢复训练。"
                     "如要避免此行为，请更改 `--output_dir` 或添加 `--overwrite_output_dir` 从头开始训练。"
                 )
@@ -248,8 +249,8 @@ class Qwen3_SmVLTrainer:
                     enable_thinking=True,  # 启用思考模式
                 )
 
-                print("################# 输入文本 #################")
-                print(texts)
+                _print_once("################# 输入文本 #################")
+                _print_once(texts)
 
                 # 加载测试图像
                 images = [[Image.open("resource/dog.png")]]
@@ -282,8 +283,8 @@ class Qwen3_SmVLTrainer:
                     generated_ids[:, input_ids_len:], skip_special_tokens=True
                 )
 
-                print("################# 生成文本 #################")
-                print(generated_texts[0])
+                _print_once("################# 生成文本 #################")
+                _print_once(generated_texts[0])
 
                 # 创建实验记录表格
                 table = swanlab.echarts.Table()
