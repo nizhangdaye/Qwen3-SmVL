@@ -25,9 +25,7 @@ class MyTrainArgs(TrainingArguments):
     # 批量大小设置
     per_device_train_batch_size: int = 1  # 每个设备的训练批量大小
     per_device_eval_batch_size: int = 1  # 每个设备的评估批量大小（设为1防止显存溢出）
-    gradient_accumulation_steps: int = (
-        4  # 梯度累积步数，有效批量大小 = batch_size * gradient_accumulation_steps
-    )
+    gradient_accumulation_steps: int = 4  # 梯度累积步数，有效批量大小 = batch_size * gradient_accumulation_steps
 
     # 数据加载参数
     dataloader_pin_memory: bool = True  # 是否将数据固定在内存中（可能导致显存不足）

@@ -28,6 +28,7 @@ class Qwen3_SmVLTrainer:
     # region 模型初始化
     def init_modules(self, torch_dtype=torch.bfloat16):
         # TODO: 需要将 torch_dtype 的选择放在配置文件中
+        # TODO: 模型应该类化，而不是直接在trainer中加载和修改模型结构，这样更清晰、更易维护。
         """
         加载和构建混合多模态模型
 
@@ -180,7 +181,9 @@ class Qwen3_SmVLTrainer:
         collate_fn = partial(data_collate_fix2k, processor=self.qwen_smvl_processor)
         return collate_fn, raw_data
 
+    # region 检查点管理
     def check_and_load_checkpoint(self):
+        # TODO: 目前检查点无法恢复
         self.last_checkpoint = None  # 初始化检查点变量
 
         # 检查输出目录是否存在且不为空
@@ -217,6 +220,7 @@ class Qwen3_SmVLTrainer:
     def save_pretrained(self):
         self.qwen_smvl.save_pretrained(self.cfg.output_dir)
 
+    # region 推理测试
     def inference_test(self):
         with torch.no_grad():  # 禁用梯度计算以节省内存
             # 只在主进程中进行推理测试
@@ -253,7 +257,7 @@ class Qwen3_SmVLTrainer:
                 _print_once(texts)
 
                 # 加载测试图像
-                images = [[Image.open("resource/dog.png")]]
+                images = [[Image.open("resource/people.png")]]
 
                 # 处理输入数据
                 batch = self.qwen_smvl_processor(
