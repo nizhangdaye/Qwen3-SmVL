@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from typing import List, Optional
 
 from transformers import TrainingArguments
 
@@ -22,6 +23,18 @@ class MyTrainArgs(TrainingArguments):
     data_seed: int = 42  # 数据划分的随机种子
     max_steps: int = -1  # 最大训练步数，-1 表示按 num_train_epochs 训练
 
+    # 分阶段训练参数
+    training_stage: str = "stage1"  # stage1, stage2, stage3
+    resume_from_stage: Optional[str] = None  # 从指定阶段恢复训练
+    stage1_epochs: int = 1
+    stage2_epochs: int = 1
+    stage3_epochs: int = 1
+
+    # 各阶段的学习率
+    stage1_lr: float = 1e-4
+    stage2_lr: float = 5e-5
+    stage3_lr: float = 1e-5
+
     # 批量大小设置
     per_device_train_batch_size: int = 1  # 每个设备的训练批量大小
     per_device_eval_batch_size: int = 1  # 每个设备的评估批量大小（设为1防止显存溢出）
@@ -35,7 +48,6 @@ class MyTrainArgs(TrainingArguments):
 
     # 学习率和优化器设置
     warmup_ratio: float = 0.1  # 热身阶段的比例（总训练步数的10%）
-    learning_rate: float = 1e-4  # 学习率
     lr_scheduler_type: str = "cosine"  # 学习率调度器类型（余弦退火）
     weight_decay: float = 0.01  # 权重衰减（L2正则化）
     optim: str = "adamw_torch"  # 优化器类型
@@ -55,8 +67,12 @@ class MyTrainArgs(TrainingArguments):
     gradient_checkpointing: bool = False  # 梯度检查点（可节省显存但会增加计算时间）
 
     # 输出和实验跟踪
-    output_dir: str = "./model/qwen-smovlm"  # 模型输出目录
+    output_dir: str = "./model/staged_training"  # 模型输出目录
     overwrite_output_dir: bool = True  # 是否覆盖输出目录
     report_to: str = "swanlab"  # 实验跟踪工具
-    run_name: str = "freeze_except_connector_fulldata"  # 实验运行名称
+    run_name: str = "staged_training"  # 实验运行名称
     remove_unused_columns: bool = False  # 不移除未使用的数据列
+
+    # 下游任务配置
+    downstream_tasks: Optional[List[str]] = None  # 下游任务列表
+    video_data: bool = False  # 是否包含视频数据

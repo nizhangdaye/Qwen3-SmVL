@@ -226,7 +226,7 @@ class Qwen3_SmVLTrainer:
             # 只在主进程中进行推理测试
             if self.trainer.state.is_world_process_zero:
                 # 定义测试问题
-                question = "图中有什么动物？"
+                question = "图中有什么东西？"
 
                 # 构建对话消息格式
                 messages = [
