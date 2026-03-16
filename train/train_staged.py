@@ -39,7 +39,7 @@ def main(train_args):
     if train_args.resume_from_stage:
         start_idx = stages.index(train_args.resume_from_stage)
         stages = stages[start_idx:]
-        print(f"从阶段 {train_args.resume_from_stage} 恢复训练")
+        _print_once(f"从阶段 {train_args.resume_from_stage} 恢复训练")
 
     # 4. 执行分阶段训练
     for stage in stages:
@@ -49,7 +49,7 @@ def main(train_args):
             # 阶段间推理测试
             trainer.test_inference(stage)
 
-    print("分阶段训练完成！")
+    _print_once("分阶段训练完成！")
 
 
 if __name__ == "__main__":
